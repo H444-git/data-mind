@@ -20,12 +20,16 @@ def print_event(kind: str, name: str, payload) -> None:
             args = args[:160] + "..."
         print(f"  ↳ 调用工具 {name} {args}")
     else:
-        if isinstance(payload, dict) and "error" in payload:
-            print(f"  ↳ 工具失败：{payload['error']}")
-        elif isinstance(payload, dict) and "row_count" in payload:
-            print(f"  ↳ 工具完成，返回 {payload['row_count']} 行")
+        wrapped = payload if isinstance(payload, dict) else {}
+        result = wrapped.get("result", wrapped)
+        elapsed = wrapped.get("elapsed")
+        suffix = f"（{elapsed}s）" if elapsed is not None else ""
+        if isinstance(result, dict) and "error" in result:
+            print(f"  ↳ 工具失败：{result['error']}{suffix}")
+        elif isinstance(result, dict) and "row_count" in result:
+            print(f"  ↳ 工具完成，返回 {result['row_count']} 行{suffix}")
         else:
-            print("  ↳ 工具完成")
+            print(f"  ↳ 工具完成{suffix}")
 
 
 def summarize_trace(trace: list[dict]) -> str:

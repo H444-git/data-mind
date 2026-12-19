@@ -135,8 +135,12 @@ flowchart LR
 # 本地 MCP Host 默认使用 stdio
 .venv/Scripts/python.exe -m src.mcp_server
 
-# 远程部署使用 Streamable HTTP
+# 远程部署使用 Streamable HTTP（默认仅监听 127.0.0.1）
 .venv/Scripts/python.exe -m src.mcp_server --transport streamable-http --port 8001
+
+# 跨主机访问需显式指定 --host 0.0.0.0，并自行通过反向代理提供鉴权与 TLS
+# 该传输本身不带鉴权，不要直接暴露到公网
+.venv/Scripts/python.exe -m src.mcp_server --transport streamable-http --host 0.0.0.0 --port 8001
 ```
 
 stdio 客户端配置示例：

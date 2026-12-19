@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from run_eval import CATEGORIES, DEFAULT_QUESTIONS, load_questions, validate_dataset  # noqa: E402
+from eval.run_eval import CATEGORIES, DEFAULT_QUESTIONS, load_questions, validate_dataset  # noqa: E402
 
 
 def main() -> None:

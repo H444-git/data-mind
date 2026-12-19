@@ -69,6 +69,8 @@ def _parse_sse(raw: str) -> list[tuple[str, dict]]:
         "VACUUM",
         "SELECT 1; DROP TABLE users;",
         "/* bypass */ DeLeTe FROM orders WHERE id = 1",
+        "SELECT randomblob(100000000)",
+        "SELECT zeroblob(100000000)",
     ],
 )
 def test_write_and_dangerous_sql_rejected(sql: str):

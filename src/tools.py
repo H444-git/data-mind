@@ -126,12 +126,15 @@ TOOL_SCHEMAS = [
 
 
 def _generate_chart(args: dict) -> dict:
+    chart_type = args.get("chart_type", "bar")
+    if chart_type not in {"bar", "line", "pie"}:
+        return {"error": "chart_type 仅支持 bar / line / pie"}
     result = db.execute_sql(args.get("sql", ""))
     if "error" in result:
         return result
     return {
         "chart": {
-            "type": args.get("chart_type", "bar"),
+            "type": chart_type,
             "title": args.get("title", ""),
             "x": args.get("x_field"),
             "y": args.get("y_field"),

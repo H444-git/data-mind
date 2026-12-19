@@ -30,9 +30,19 @@ _ALLOWED_ACTIONS = {
     for name in ("SQLITE_SELECT", "SQLITE_READ", "SQLITE_FUNCTION", "SQLITE_RECURSIVE")
 }
 
+_DENIED_FUNCTIONS = {
+    "load_extension",
+    "randomblob",
+    "zeroblob",
+    "writefile",
+    "readfile",
+}
+
 
 def _authorizer(action, arg1, arg2, db_name, trigger_name):
-    """只允许读操作。返回 SQLITE_DENY 时 SQLite 会直接拒绝执行。"""
+    """只允许读操作，并拦截可用于放大资源或读写文件的函数。"""
+    if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in _DENIED_FUNCTIONS:
+        return sqlite3.SQLITE_DENY
     return sqlite3.SQLITE_OK if action in _ALLOWED_ACTIONS else sqlite3.SQLITE_DENY
 
 
@@ -57,10 +67,11 @@ def execute_sql(sql: str) -> dict:
     if not sql:
         return {"error": "SQL 不能为空"}
 
-    conn = connect()
-    conn.set_authorizer(_authorizer)
-    conn.set_progress_handler(_abort_slow_query, _MAX_VM_STEPS)
+    conn = None
     try:
+        conn = connect()
+        conn.set_authorizer(_authorizer)
+        conn.set_progress_handler(_abort_slow_query, _MAX_VM_STEPS)
         cur = conn.execute(sql)
         columns = [d[0] for d in cur.description] if cur.description else []
         rows = cur.fetchmany(MAX_ROWS + 1)
@@ -86,7 +97,8 @@ def execute_sql(sql: str) -> dict:
             message = "只允许 SELECT 查询，禁止写操作"
         return {"error": f"SQL 执行失败：{message}", "sql": sql}
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
 
 
 def _table_names(conn: sqlite3.Connection) -> list[str]:

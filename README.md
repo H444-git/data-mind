@@ -93,7 +93,7 @@ Web 页面会实时展示工具调用轨迹、参数、耗时与查询结果；�
 | 3 次全部成功 | 42 / 48（87.5%） |
 | 平均 Token / 次 | 6,246.9 |
 | 平均 / P95 延迟 | 1.592s / 2.519s |
-| 自动化测试 | **46 passed** |
+| 自动化测试 | **48 passed** |
 
 | 类别 | 通过 / 尝试 | 成功率 |
 |---|---:|---:|
@@ -102,14 +102,14 @@ Web 页面会实时展示工具调用轨迹、参数、耗时与查询结果；�
 | 工具选择 | 33 / 36 | 91.7% |
 | 报错恢复 | 24 / 24 | 100.0% |
 
-当前失败主要来自两处：RAG 题未触发 `search_knowledge`（10 次），以及 `t09` 多返回了题目未要求的指标列（3 次）。完整口径和失败分析见 [docs/EVALUATION.md](docs/EVALUATION.md)。
+当前失败主要来自两处：RAG/工具选择题未按要求调用 `search_knowledge`（9 次：`r02`/`r08`/`r06` 共 6 次 + `s11` 3 次）、`r11` 检索后未按要求用 `run_sql` 返回表格（1 次），以及 `t09` 多返回了题目未要求的指标列（3 次）。完整口径和失败分析见 [docs/EVALUATION.md](docs/EVALUATION.md)。
 
 ## 快速开始
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt  # 包含基础运行、RAG 与 pytest；只用 requirements.txt 时 RAG 自动降级关键词检索
 cp .env.example .env  # 填入 LLM_API_KEY
 
 python data/build_db.py
@@ -138,8 +138,12 @@ curl http://localhost:8000/api/health
 # 本地 Host 默认 stdio
 python -m src.mcp_server
 
-# 远程部署使用 Streamable HTTP
+# 远程部署使用 Streamable HTTP（默认仅监听 127.0.0.1）
 python -m src.mcp_server --transport streamable-http --port 8001
+
+# 如需跨主机访问，显式指定 --host 0.0.0.0，并自行加反向代理 / 鉴权 / TLS
+# 该传输本身不带鉴权，不要直接暴露到公网
+python -m src.mcp_server --transport streamable-http --host 0.0.0.0 --port 8001
 ```
 
 stdio 配置示例：
@@ -176,6 +180,7 @@ python -m pytest scripts -q
 ```text
 data-mind/
 ├── app/                  # FastAPI、SSE、请求校验与错误隔离
+├── data/                 # 固定种子演示库生成脚本（ecommerce.db 本地生成，不入库）
 ├── web/                  # 单页聊天界面
 ├── src/
 │   ├── agent.py          # DataMindAgent ReAct 核心循环
@@ -187,7 +192,7 @@ data-mind/
 │   └── session_store.py  # 会话持久化
 ├── knowledge/            # Schema、业务口径与 SQL 示例
 ├── eval/                 # 48 题评测集、校验脚本与多次运行评测
-├── scripts/              # 自动化测试与接口验收脚本
+├── scripts/              # 自动化测试（pytest）与需手动启动服务的接口验收脚本（test_api.py / test_stream.py）
 ├── docs/                 # 架构、评测文档与 Web 截图
 ├── Dockerfile
 ├── docker-compose.yml

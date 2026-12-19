@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 from src.agent import DataMindAgent  # noqa: E402
 from src.config import MODEL  # noqa: E402
 from src.db import execute_sql  # noqa: E402
-from src.security import redact_secrets  # noqa: E402
+from src.security import redact_obj, redact_secrets  # noqa: E402
 from src.tools import TOOL_SCHEMAS, execute_tool  # noqa: E402
 
 DEFAULT_QUESTIONS = ROOT / "eval" / "benchmark_questions.json"
@@ -237,6 +237,11 @@ def evaluate_attempt(
     if error_detail:
         failure_reasons.append(f"unhandled_exception:{error_detail}")
 
+    # 正常结束时应以一条无 tool_calls 的 llm trace 收尾；停在 tool 说明步数耗尽
+    max_steps_exceeded = bool(trace) and trace[-1].get("type") == "tool"
+    if max_steps_exceeded:
+        failure_reasons.append("max_steps_exceeded")
+
     fault = item.get("fault_injection")
     recovered = fault_status(trace, fault)
     if fault and recovered == "not_triggered":
@@ -280,6 +285,7 @@ def evaluate_attempt(
 
     priority = (
         "unhandled_exception",
+        "max_steps_exceeded",
         "fault_not_triggered",
         "error_not_recovered",
         "missing_required_tool",
@@ -321,7 +327,7 @@ def evaluate_attempt(
         "agent_rows": agent_rows,
         "reference_rows": reference_rows,
         "answer": redact_secrets(answer),
-        "trace": agent.trace,
+        "trace": redact_obj(agent.trace),
     }
 
 
@@ -483,6 +489,8 @@ def main() -> None:
 
     if args.runs < 1:
         raise SystemExit("--runs 必须 >= 1")
+    if args.limit < 0:
+        raise SystemExit("--limit 必须 >= 0")
 
     questions_path = Path(args.questions)
     if not questions_path.exists():

@@ -1,15 +1,13 @@
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import os
-import faiss
-import numpy as np
 import re
+import sys
 import threading
-from langchain_text_splitters import (
-    MarkdownHeaderTextSplitter,
-    RecursiveCharacterTextSplitter,
-)
+
+if TYPE_CHECKING:
+    import numpy as np
 
 # 触发 .env 加载（HF_ENDPOINT 等），不加载模型
 import src.config  # noqa: F401
@@ -65,7 +63,7 @@ class KnowledgeBase:
             norms = np.where(norms == 0.0, 1.0, norms)
             return vecs / norms
         except Exception as exc:  # noqa: BLE001
-            print(f"向量编码失败，将降级为关键词匹配：{exc}")
+            print(f"向量编码失败，将降级为关键词匹配：{exc}", file=sys.stderr)
             return None
 
     def _ensure_ready(self) -> None:
@@ -78,7 +76,7 @@ class KnowledgeBase:
                 self._load_documents()
                 self._build_index()
             except Exception as exc:  # noqa: BLE001 - 失败时不锁死 _ready，保留重试机会
-                print(f"知识库初始化失败：{exc}")
+                print(f"知识库初始化失败：{exc}", file=sys.stderr)
                 self.index = None
                 return
             self._ready = True
@@ -90,13 +88,18 @@ class KnowledgeBase:
         """
         self.chunks = []
         if not self.docs_dir.exists() or not self.docs_dir.is_dir():
-            print(f"知识库目录 {self.docs_dir} 不存在")
+            print(f"知识库目录 {self.docs_dir} 不存在", file=sys.stderr)
             return
 
         md_files = sorted(self.docs_dir.glob("*.md"))
         if not md_files:
-            print(f"知识库目录 {self.docs_dir} 下没有 .md 文件")
+            print(f"知识库目录 {self.docs_dir} 下没有 .md 文件", file=sys.stderr)
             return
+
+        from langchain_text_splitters import (
+            MarkdownHeaderTextSplitter,
+            RecursiveCharacterTextSplitter,
+        )
 
         # 先按 #/##/### 切 section，保留标题层级
         md_splitter = MarkdownHeaderTextSplitter(
@@ -115,7 +118,7 @@ class KnowledgeBase:
                 text = path.read_text(encoding="utf-8")
             except OSError as e:
                 # 单个文件读失败不中断整体加载
-                print(f"读取 {path} 失败：{e}")
+                print(f"读取 {path} 失败：{e}", file=sys.stderr)
                 continue
 
             docs = md_splitter.split_text(text)
@@ -167,6 +170,9 @@ class KnowledgeBase:
             self.index = None
             return
 
+        import faiss
+        import numpy as np
+
         # 复用 _ensure_model（共享模型锁与 FASTEMBED_CACHE_PATH），避免重复加载
         model = self._ensure_model()
         vectors = list(model.embed([c["text"] for c in self.chunks]))
@@ -190,6 +196,9 @@ class KnowledgeBase:
             return []
 
         try:
+            import faiss
+            import numpy as np
+
             query_vec = next(self.model.query_embed(query))
             query_vec_faiss = np.array([query_vec]).astype("float32")
             faiss.normalize_L2(query_vec_faiss)  # 与建索引时保持一致
@@ -197,7 +206,7 @@ class KnowledgeBase:
             # distances 是余弦相似度（因向量已归一化），indices 是 chunks 下标
             distances, indices = self.index.search(query_vec_faiss, top_k)
         except Exception as exc:  # noqa: BLE001 - 检索失败时返回空，不影响 Agent 主流程
-            print(f"知识库检索失败：{exc}")
+            print(f"知识库检索失败：{exc}", file=sys.stderr)
             return []
 
         matched = []

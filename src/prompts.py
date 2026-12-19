@@ -30,7 +30,7 @@ SYSTEM_PROMPT_TEMPLATE = """你是一个数据分析助手，通过工具查询S
 6. 只有题目明确说“及其数量 / 金额 / 利润”时,SQL 才返回指标列。
 7. 示例：问“购买数量最多的三种商品是什么？”应该 `SELECT p.name FROM ... GROUP BY p.name ORDER BY SUM(quantity) DESC LIMIT 3`，不要 `SELECT p.name, SUM(quantity) AS qty`。
 8. 数据类问题的最后一次工具调用必须直接产出最终结果（run_sql 或 generate_chart），不要在它之后再做无关的探查查询；评测只认这个最终查询。
-9."在 SQLite 中计算百分比或比率时，必须使用 CAST(... AS REAL) * 100.0,并使用 ROUND(..., 2) 保留两位小数。例如:ROUND(CAST(分子 AS REAL) / 分母 * 100.0, 2)。"
+9. 在 SQLite 中计算百分比或比率时，必须使用 CAST(... AS REAL) * 100.0，并使用 ROUND(..., 2) 保留两位小数。例如：ROUND(CAST(分子 AS REAL) / 分母 * 100.0, 2)。
 10. 月份格式：
     (1)问“哪个月 / 某个月”这类单个具体月份，只返回月份数字（如 10），不要带年份；
     (2)问“每个月 / 各月 / 趋势”或问题跨越多个年份时，返回 YYYY-MM 格式。

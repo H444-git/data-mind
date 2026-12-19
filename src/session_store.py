@@ -13,6 +13,7 @@ from pathlib import Path
 from contextlib import closing
 
 from src.config import SESSION_DB_PATH
+from src.security import redact_obj
 
 
 def _now() -> str:
@@ -78,11 +79,11 @@ class SessionStore:
             )
 
     def save_agent(self, session_id: str, agent) -> None:
-        """保存 DataMindAgent 实例的当前状态。"""
+        """保存 DataMindAgent 实例的当前状态（写入前统一脱敏）。"""
         self.save_session(
             session_id,
-            messages=agent.messages,
-            trace=agent.trace,
+            messages=redact_obj(agent.messages),
+            trace=redact_obj(agent.trace),
             total_tokens=agent.total_tokens,
         )
 
