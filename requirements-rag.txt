@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# RAG 检索：fastembed（ONNX，无需 torch）+ BGE-small-zh + FAISS
+fastembed
+faiss-cpu
+numpy
+langchain-text-splitters

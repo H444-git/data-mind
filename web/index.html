@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DataMind · 智能数据分析</title>
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --panel: #ffffff;
+        --text: #1f2430;
+        --muted: #7a8397;
+        --line: #e6e9f2;
+        --accent: #4f6ef7;
+        --accent-soft: #eef2ff;
+        --tool: #0ea5e9;
+        --ok: #10b981;
+        --error: #ef4444;
+        --shadow: 0 10px 30px rgba(31, 36, 48, 0.08);
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family:
+          "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(
+            1200px 600px at 10% -10%,
+            #e8edff 0%,
+            transparent 60%
+          ),
+          var(--bg);
+      }
+
+      .app {
+        max-width: 1240px;
+        height: 100vh;
+        margin: 0 auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 4px 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #4f6ef7, #8b5cf6);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: 0 6px 18px rgba(79, 110, 247, 0.35);
+      }
+
+      .brand h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      .brand p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+        background: var(--panel);
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+
+      .dot.busy {
+        background: #f59e0b;
+        animation: pulse 1.2s infinite;
+      }
+      .dot.error {
+        background: var(--error);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      .layout {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 16px;
+      }
+
+      .chat-panel,
+      .trace-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .chat-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .message {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        max-width: 88%;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+      }
+
+      .avatar {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .message.user .avatar {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .bubble {
+        padding: 12px 14px;
+        border-radius: 14px;
+        line-height: 1.65;
+        font-size: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #f8f9fd;
+        border: 1px solid var(--line);
+      }
+
+      .message.user .bubble {
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent;
+      }
+
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 14px 16px;
+        border-top: 1px solid var(--line);
+        background: #fbfcff;
+      }
+
+      .composer textarea {
+        flex: 1;
+        resize: none;
+        min-height: 44px;
+        max-height: 140px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font: inherit;
+        font-size: 14px;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      .composer textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.12);
+      }
+
+      .composer button {
+        padding: 0 20px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4f6ef7, #6d5ef8);
+        color: #fff;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition:
+          transform 0.1s,
+          opacity 0.15s;
+      }
+
+      .composer button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .composer button:not(:disabled):active {
+        transform: scale(0.98);
+      }
+
+      .hint {
+        margin: 0;
+        padding: 0 18px 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .trace-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .trace-head h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .ghost {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .trace-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+        margin-top: 24px;
+      }
+
+      .trace-item {
+        display: flex;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #f8f9fd;
+        border: 1px solid var(--line);
+      }
+
+      .trace-dot {
+        flex: 0 0 auto;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 6px;
+        background: var(--tool);
+      }
+
+      .trace-item.answer .trace-dot {
+        background: var(--ok);
+      }
+      .trace-item.error .trace-dot {
+        background: var(--error);
+      }
+      .trace-item.error {
+        border-color: #fecaca;
+        background: #fff5f5;
+      }
+
+      .trace-body {
+        min-width: 0;
+      }
+      .trace-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .trace-detail {
+        margin: 6px 0 0;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 180px;
+        overflow: auto;
+      }
+
+      /* Markdown / 数据表格 */
+      .md-text {
+        white-space: pre-wrap;
+      }
+      .table-wrap {
+        margin: 8px 0 2px;
+        width: 100%;
+      }
+      .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+      }
+      .trace-table-wrap .table-scroll {
+        max-height: 260px;
+        overflow-y: auto;
+      }
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+      table.data-table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #eef2ff;
+        color: #34405a;
+        font-weight: 600;
+        text-align: left;
+        padding: 7px 10px;
+        border-bottom: 1px solid #dfe5f2;
+      }
+      table.data-table td {
+        padding: 7px 10px;
+        border-bottom: 1px solid #edf0f6;
+        color: #333;
+        vertical-align: top;
+      }
+      table.data-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      table.data-table tbody tr:nth-child(even) {
+        background: #fafbff;
+      }
+      table.data-table tbody tr:hover {
+        background: #f3f6ff;
+      }
+      table.data-table td.num,
+      table.data-table th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .table-caption {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 6px 10px;
+        border-top: 1px solid var(--line);
+        background: #fbfcff;
+      }
+      .table-empty {
+        padding: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .md-text code,
+      .trace-detail code {
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 0.92em;
+      }
+
+      .trace-foot {
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          padding: 12px;
+          height: auto;
+          min-height: 100vh;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(420px, 60vh) minmax(260px, 40vh);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">DM</div>
+          <div>
+            <h1>DataMind</h1>
+            <p>Agentic Text-to-SQL · 自然语言查数据</p>
+          </div>
+        </div>
+        <div class="status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">就绪</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="chat-panel">
+          <div class="chat-scroll" id="chatScroll">
+            <div class="message assistant">
+              <div class="avatar">AI</div>
+              <div class="bubble">
+                你好，我是 DataMind，一个能自己写 SQL 的数据分析助手。
+                试试问我： - 2026 年各品类销售额排名 - 客单价最高的品类是哪个 -
+                上个月退款率是多少
+              </div>
+            </div>
+          </div>
+          <form class="composer" id="composer">
+            <textarea
+              id="input"
+              rows="1"
+              placeholder="例如：2026 年各品类销售额排名"
+            ></textarea>
+            <button type="submit" id="sendBtn">发送</button>
+          </form>
+          <p class="hint">Enter 发送，Shift + Enter 换行。第一次调用可能需要 2~5 秒。</p>
+        </section>
+
+        <aside class="trace-panel">
+          <div class="trace-head">
+            <h2>思考过程</h2>
+            <button class="ghost" id="clearTrace" type="button">清空</button>
+          </div>
+          <div class="trace-list" id="traceList">
+            <div class="empty">工具调用会显示在这里</div>
+          </div>
+          <div class="trace-foot">
+            <span id="sessionLabel">会话：未创建</span>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      // ===== 基础配置 =====
+      const STREAM_ENDPOINT = "/api/chat/stream";
+      const SESSION_KEY = "datamind_session_id";
+
+      const els = {
+        chatScroll: document.getElementById("chatScroll"),
+        composer: document.getElementById("composer"),
+        input: document.getElementById("input"),
+        sendBtn: document.getElementById("sendBtn"),
+        statusDot: document.getElementById("statusDot"),
+        statusText: document.getElementById("statusText"),
+        traceList: document.getElementById("traceList"),
+        clearTrace: document.getElementById("clearTrace"),
+        sessionLabel: document.getElementById("sessionLabel"),
+      };
+
+      let sessionId = localStorage.getItem(SESSION_KEY) || null;
+      let isStreaming = false;
+
+      // ===== 以下这些 UI 工具函数已经写好，直接用 =====
+      function setStatus(text, state = "") {
+        els.statusText.textContent = text;
+        els.statusDot.className = "dot" + (state ? " " + state : "");
+      }
+
+      function setStreaming(value) {
+        isStreaming = value;
+        els.sendBtn.disabled = value;
+        els.input.disabled = value;
+        setStatus(value ? "思考中…" : "就绪", value ? "busy" : "");
+      }
+
+      function scrollChat() {
+        els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
+      }
+
+      // ===== 表格 / 轻量 Markdown 渲染 =====
+      function splitTableRow(line) {
+        let s = line.trim();
+        if (s.startsWith("|")) s = s.slice(1);
+        if (s.endsWith("|")) s = s.slice(0, -1);
+        return s.split("|").map((cell) => cell.trim());
+      }
+
+      function isTableSeparator(line) {
+        if (!line || !line.includes("|")) return false;
+        const cells = splitTableRow(line);
+        return (
+          cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))
+        );
+      }
+
+      function getTableAlignments(line) {
+        return splitTableRow(line).map((cell) => {
+          if (cell.startsWith(":") && cell.endsWith(":")) return "center";
+          if (cell.endsWith(":")) return "right";
+          return "left";
+        });
+      }
+
+      function appendInline(parent, text) {
+        // 只处理 **加粗** 和 `行内代码`，不引入 markdown 库
+        const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+        for (const part of parts) {
+          if (!part) continue;
+          if (part.startsWith("**") && part.endsWith("**")) {
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            parent.appendChild(strong);
+          } else if (part.startsWith("`") && part.endsWith("`")) {
+            const code = document.createElement("code");
+            code.textContent = part.slice(1, -1);
+            parent.appendChild(code);
+          } else {
+            parent.appendChild(document.createTextNode(part));
+          }
+        }
+      }
+
+      function isNumericCell(value) {
+        if (value == null || value === "") return false;
+        return /^-?\d+(?:\.\d+)?%?$/.test(String(value).replace(/,/g, ""));
+      }
+
+      function buildDataTable(headers, rows, alignments = [], caption = "") {
+        const wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+
+        const scroll = document.createElement("div");
+        scroll.className = "table-scroll";
+
+        const table = document.createElement("table");
+        table.className = "data-table";
+
+        if (!headers.length) {
+          scroll.textContent = "暂无数据";
+          wrap.appendChild(scroll);
+          return wrap;
+        }
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headers.forEach((header, index) => {
+          const th = document.createElement("th");
+          const align = alignments[index] || "left";
+          if (align === "right" || align === "center") th.className = "num";
+          th.style.textAlign = align;
+          appendInline(th, header == null ? "" : header);
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+          headers.forEach((_, index) => {
+            const td = document.createElement("td");
+            const value = row[index] == null ? "" : row[index];
+            const align = alignments[index] || "left";
+            const cellAlign =
+              align === "left" && isNumericCell(value) ? "right" : align;
+            if (cellAlign === "right" || cellAlign === "center") {
+              td.className = "num";
+            }
+            td.style.textAlign = cellAlign;
+            appendInline(td, value);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        if (!rows.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = headers.length;
+          td.className = "table-empty";
+          td.textContent = "暂无数据";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+
+        table.appendChild(tbody);
+        scroll.appendChild(table);
+        wrap.appendChild(scroll);
+
+        if (caption) {
+          const cap = document.createElement("div");
+          cap.className = "table-caption";
+          cap.textContent = caption;
+          wrap.appendChild(cap);
+        }
+        return wrap;
+      }
+
+      function buildMarkdownTable(headerLine, separatorLine, bodyLines) {
+        const headers = splitTableRow(headerLine);
+        const alignments = getTableAlignments(separatorLine);
+        const rows = bodyLines.map((line) => splitTableRow(line));
+        return buildDataTable(headers, rows, alignments);
+      }
+
+      function renderAssistantContent(container, text) {
+        const lines = String(text || "").split(/\r?\n/);
+        let buffer = [];
+
+        const flushText = () => {
+          if (!buffer.length) return;
+          const textBlock = document.createElement("div");
+          textBlock.className = "md-text";
+          appendInline(textBlock, buffer.join("\n"));
+          container.appendChild(textBlock);
+          buffer = [];
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (
+            line.includes("|") &&
+            i + 1 < lines.length &&
+            isTableSeparator(lines[i + 1])
+          ) {
+            flushText();
+            const headerLine = line;
+            const separatorLine = lines[i + 1];
+            const bodyLines = [];
+            let j = i + 2;
+            while (
+              j < lines.length &&
+              lines[j].trim() &&
+              lines[j].includes("|")
+            ) {
+              bodyLines.push(lines[j]);
+              j++;
+            }
+            container.appendChild(
+              buildMarkdownTable(headerLine, separatorLine, bodyLines)
+            );
+            i = j - 1;
+          } else {
+            buffer.push(line);
+          }
+        }
+        flushText();
+      }
+
+      // 把工具结果转成表格；不适配的形状返回 null，继续用 JSON 展示
+      function buildResultTable(result) {
+        if (!result || typeof result !== "object") return null;
+
+        const columns = result.columns;
+        const rows = result.rows || result.data;
+
+        // describe_table：columns 是对象数组
+        if (
+          Array.isArray(columns) &&
+          !Array.isArray(rows) &&
+          columns.length &&
+          typeof columns[0] === "object"
+        ) {
+          const keys = Object.keys(columns[0]);
+          return buildDataTable(
+            keys,
+            columns.map((item) => keys.map((key) => item[key])),
+            [],
+            `共 ${columns.length} 行`
+          );
+        }
+
+        // run_sql / sample_rows / generate_chart：columns + rows/data
+        if (Array.isArray(columns) && Array.isArray(rows)) {
+          const headers = columns.map((col) =>
+            typeof col === "object" ? col.name || col.column || "" : col
+          );
+          return buildDataTable(
+            headers,
+            rows.map((row) =>
+              Array.isArray(row) ? row : headers.map((h) => row?.[h])
+            ),
+            [],
+            `共 ${rows.length} 行`
+          );
+        }
+
+        // list_tables / search_schema / describe_table.sample_values
+        for (const key of ["tables", "results", "sample_values"]) {
+          if (
+            Array.isArray(result[key]) &&
+            result[key].length &&
+            typeof result[key][0] === "object"
+          ) {
+            const items = result[key];
+            const keys = Object.keys(items[0]);
+            return buildDataTable(
+              keys,
+              items.map((item) =>
+                keys.map((k) => {
+                  const value = item[k];
+                  return Array.isArray(value) ? value.join(", ") : value;
+                })
+              ),
+              [],
+              `共 ${items.length} 行`
+            );
+          }
+        }
+        return null;
+      }
+
+      function appendMessage(role, text) {
+        const row = document.createElement("div");
+        row.className = "message " + role;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = role === "user" ? "你" : "AI";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        if (role === "assistant") {
+          renderAssistantContent(bubble, text);
+        } else {
+          bubble.textContent = text;
+        }
+
+        row.append(avatar, bubble);
+        els.chatScroll.appendChild(row);
+        scrollChat();
+      }
+
+      function addTraceItem(title, detail, variant = "", table = null) {
+        const empty = els.traceList.querySelector(".empty");
+        if (empty) empty.remove();
+
+        const item = document.createElement("div");
+        item.className = "trace-item" + (variant ? " " + variant : "");
+
+        const dot = document.createElement("span");
+        dot.className = "trace-dot";
+
+        const body = document.createElement("div");
+        body.className = "trace-body";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "trace-title";
+        titleEl.textContent = title;
+        body.appendChild(titleEl);
+
+        if (detail) {
+          const detailEl = document.createElement("pre");
+          detailEl.className = "trace-detail";
+          detailEl.textContent = detail;
+          body.appendChild(detailEl);
+        }
+
+        if (table) {
+          table.classList.add("trace-table-wrap");
+          body.appendChild(table);
+        }
+
+        item.append(dot, body);
+        els.traceList.appendChild(item);
+        els.traceList.scrollTop = els.traceList.scrollHeight;
+      }
+
+      function restoreTrace(trace) {
+        if (!Array.isArray(trace) || !trace.length) return;
+        clearTrace();
+        trace.forEach((item) => {
+          if (!item || !item.type) return;
+          if (item.type === "llm") {
+            const parts = [];
+            if (item.content) parts.push(item.content);
+            if (item.tokens != null) parts.push(`tokens: ${item.tokens}`);
+            if (item.tool_calls && item.tool_calls.length) {
+              parts.push(`tools: ${item.tool_calls.join(", ")}`);
+            }
+            addTraceItem(
+              `LLM 步骤 ${item.step}（${item.elapsed != null ? item.elapsed + "s" : "?"}）`,
+              formatPayload(parts.join("\n")),
+            );
+          } else if (item.type === "tool") {
+            const title = `步骤 ${item.step} · ${item.name}（${
+              item.elapsed != null ? item.elapsed + "s" : "?"
+            }）`;
+            const table = buildResultTable(item.result);
+            if (table) {
+              addTraceItem(title, "", "", table);
+            } else {
+              addTraceItem(
+                title,
+                formatPayload(item.result != null ? item.result : item),
+                item.result && item.result.error ? "error" : "",
+              );
+            }
+          }
+        });
+      }
+
+      async function restoreSession() {
+        if (!sessionId) return;
+        try {
+          const res = await fetch(
+            `/api/sessions/${encodeURIComponent(sessionId)}`,
+          );
+          if (res.status === 404) {
+            // 旧 session 已不存在，清掉本地记录，之后发消息会新建会话
+            sessionId = null;
+            localStorage.removeItem(SESSION_KEY);
+            updateSessionLabel();
+            return;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          const messages = data.messages || [];
+          messages.forEach((item) => {
+            if (item.role === "user" || item.role === "assistant") {
+              appendMessage(item.role, item.content || "");
+            }
+          });
+          restoreTrace(data.trace || []);
+          if (data.total_tokens != null) {
+            addTraceItem("历史 token 总数:", data.total_tokens);
+          }
+        } catch (err) {
+          console.error("恢复会话失败", err);
+        }
+      }
+
+      function clearTrace() {
+        els.traceList.innerHTML =
+          '<div class="empty">工具调用会显示在这里</div>';
+      }
+
+      function saveSession(id) {
+        sessionId = id;
+        localStorage.setItem(SESSION_KEY, id);
+        updateSessionLabel();
+      }
+
+      function updateSessionLabel() {
+        els.sessionLabel.textContent = sessionId
+          ? "会话：" + sessionId.slice(0, 8) + "…"
+          : "会话：未创建";
+      }
+
+      function formatPayload(payload) {
+        if (payload == null) return "";
+        const text =
+          typeof payload === "string"
+            ? payload
+            : JSON.stringify(payload, null, 2);
+        return text.length > 600 ? text.slice(0, 600) + "\n…" : text;
+      }
+
+      // =====================================================================
+      // 下面三个函数是你要自己实现的部分（面试会问）
+      // =====================================================================
+
+      /**
+       * 任务 1：发送消息
+       * 1. 阻止表单默认提交
+       * 2. 读取输入，空字符串直接 return
+       * 3. appendMessage('user', text)
+       * 4. 清空输入框
+       * 5. setStreaming(true)，然后 await streamChat(text)
+       */
+      async function sendMessage(event) {
+        event.preventDefault();
+        if (!els.input || !els.input.value.trim()) return;
+        const text = els.input.value.trim();
+        appendMessage("user", text);
+        els.input.value = "";
+        setStreaming(true);
+        await streamChat(text);
+
+      }
+
+      /**
+       * 任务 2：调用流式接口并解析 SSE
+       * 提示：
+       *   const res = await fetch(STREAM_ENDPOINT, {
+       *     method: 'POST',
+       *     headers: { 'Content-Type': 'application/json' },
+       *     body: JSON.stringify({ message, session_id: sessionId }),
+       *   });
+       *   const reader = res.body.getReader();
+       *   const decoder = new TextDecoder();
+       *   let buffer = '';
+       *   while (true) {
+       *     const { value, done } = await reader.read();
+       *     if (done) break;
+       *     buffer += decoder.decode(value, { stream: true });
+       *     const parts = buffer.split('\n\n');
+       *     buffer = parts.pop();
+       *     for (const part of parts) {
+       *       // 解析 event: 和 data: 两行，然后 handleEvent(...)
+       *     }
+       *   }
+       * 注意：请求失败、JSON 解析失败、流异常都要有兜底。
+       */
+      async function streamChat(message) {
+        try {
+          const res = await fetch(STREAM_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message, session_id: sessionId }),
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            let friendly = text;
+            try {
+              const body = JSON.parse(text);
+              friendly = body.error?.message || body.detail || text;
+            } catch (_) {
+              // 非 JSON 响应保留原文
+            }
+            addTraceItem("请求失败", `${res.status} ${friendly}`, "error");
+            return;
+          }
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const parts = buffer.split("\n\n");
+            buffer = parts.pop();
+            for (const part of parts) {
+              const lines = part.split("\n");
+              const event = lines
+                .find((l) => l.startsWith("event:"))
+                ?.slice(7)
+                .trim();
+              const data = lines
+                .filter((l) => l.startsWith("data: "))
+                .map((l) => l.slice(6))
+                .join("\n");
+              if (!event || !data) continue;
+              try {
+                handleEvent(event, JSON.parse(data));
+              } catch (err) {
+                console.error("事件解析失败", part, err);
+              }
+            }
+          }
+        } catch (err) {
+          addTraceItem("请求失败", err.message, "error");
+        } finally {
+          setStreaming(false);
+        }
+      }
+
+      /**
+       * 任务 3：把后端事件映射到页面
+       * 事件类型：
+       *   session    -> { session_id }
+       *   tool_start -> { name, payload }
+       *   tool_end   -> { name, payload }
+       *   answer     -> { content }
+       *   done       -> { tokens }
+       *   error      -> { message }
+       * 建议：
+       *   - session：saveSession，时间线加"会话已创建"
+       *   - tool_start/tool_end：addTraceItem，展示工具名和 payload
+       *   - answer：appendMessage('assistant', content)
+       *   - done：setStreaming(false)，展示 token 数
+       *   - error：addTraceItem(..., 'error')，setStreaming(false)
+       */
+      function handleEvent(eventName, data) {
+        if (eventName === "session") {
+          saveSession(data.session_id);
+          addTraceItem("会话已创建:", data.session_id);
+        } else if (eventName === "tool_start") {
+          addTraceItem(`开始执行 ${data.name}`, formatPayload(data.payload));
+        } else if (eventName === "tool_end") {
+          const payload = data.payload || {};
+          const elapsed = payload.elapsed;
+          const title = `执行结束 ${data.name}${
+            elapsed != null ? `（${elapsed}s）` : ""
+          }`;
+          const table = buildResultTable(payload.result);
+          if (table) {
+            addTraceItem(title, "", "", table);
+          } else {
+            const variant = payload.result?.error ? "error" : "";
+            addTraceItem(title, formatPayload(payload), variant);
+          }
+        } else if (eventName === "answer") {
+          appendMessage("assistant", data.content);
+        } else if (eventName === "done") {
+          addTraceItem("消耗的token数:", data.tokens);
+          setStreaming(false);
+        } else if (eventName === "error") {
+          addTraceItem("发生错误", data.message, "error");
+          setStreaming(false);
+        }
+      }
+
+      // ===== 事件绑定，已经写好 =====
+      els.composer.addEventListener("submit", sendMessage);
+
+      els.input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          els.composer.requestSubmit();
+        }
+      });
+
+      els.input.addEventListener("input", () => {
+        els.input.style.height = "auto";
+        els.input.style.height = Math.min(els.input.scrollHeight, 140) + "px";
+      });
+
+      els.clearTrace.addEventListener("click", clearTrace);
+
+      updateSessionLabel();
+      restoreSession();
+    </script>
+  </body>
+</html>

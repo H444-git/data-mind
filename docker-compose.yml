@@ -1,0 +1,21 @@
+services:
+  datamind:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: datamind
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      FASTEMBED_CACHE_PATH: /app/models/fastembed
+      HF_HOME: /app/models/fastembed/hf
+      HF_HUB_DISABLE_SYMLINKS_WARNING: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./data:/app/data
+      - ./models/fastembed:/app/models/fastembed
+      - ./knowledge:/app/knowledge:ro
+      - ./src/logs:/app/src/logs
+    restart: unless-stopped
