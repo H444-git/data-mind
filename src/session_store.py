@@ -78,7 +78,7 @@ class SessionStore:
             )
 
     def save_agent(self, session_id: str, agent) -> None:
-        """保存 AgentRewrite 实例的当前状态。"""
+        """保存 DataMindAgent 实例的当前状态。"""
         self.save_session(
             session_id,
             messages=agent.messages,

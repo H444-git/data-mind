@@ -20,7 +20,7 @@ from app.schemas import (
     ERR_SESSION_NOT_FOUND,
     MAX_REQUEST_BYTES,
 )
-from src.agent_rewrite import AgentRewrite
+from src.agent import DataMindAgent
 from src.config import MODEL
 from src.session_store import session_store
 from src.logger_utils import logger
@@ -184,7 +184,7 @@ app = FastAPI(title="DataMind API", default_response_class=UTF8JSONResponse)
 app.add_middleware(RequestSizeLimitMiddleware, max_bytes=MAX_REQUEST_BYTES)
 register_error_handlers(app)
 
-sessions: dict[str, AgentRewrite] = {}  # {session_id: agent}
+sessions: dict[str, DataMindAgent] = {}  # {session_id: agent}
 _sessions_lock = threading.Lock()
 _session_locks: dict[str, threading.Lock] = {}
 
@@ -194,7 +194,7 @@ def get_session_lock(session_id: str) -> threading.Lock:
         return _session_locks.setdefault(session_id, threading.Lock())
 
 
-def get_or_create_session(session_id: str | None) -> tuple[str, AgentRewrite]:
+def get_or_create_session(session_id: str | None) -> tuple[str, DataMindAgent]:
     """查找或者新建会话；内存找不到时尝试从 SQLite 恢复。"""
     with _sessions_lock:
         if session_id and session_id in sessions:
@@ -207,7 +207,7 @@ def get_or_create_session(session_id: str | None) -> tuple[str, AgentRewrite]:
                 return session_id, restored
 
         new_id = uuid.uuid4().hex
-        agent = AgentRewrite()
+        agent = DataMindAgent()
         sessions[new_id] = agent
         return new_id, agent
 
@@ -217,7 +217,7 @@ def health():
     return {"status": "ok", "model": MODEL}
 
 
-def save_agent_state(session_id: str, agent: AgentRewrite) -> None:
+def save_agent_state(session_id: str, agent: DataMindAgent) -> None:
     """持久化会话；失败只记日志，不影响本次回答返回。"""
     try:
         session_store.save_agent(session_id, agent)
@@ -225,12 +225,12 @@ def save_agent_state(session_id: str, agent: AgentRewrite) -> None:
         logger.warning("failed to persist session %s", session_id)
 
 
-def load_agent_from_store(session_id: str) -> AgentRewrite | None:
+def load_agent_from_store(session_id: str) -> DataMindAgent | None:
     """从 SQLite 恢复会话；没有记录返回 None。"""
     state = session_store.load_session(session_id)
     if state is None:
         return None
-    agent = AgentRewrite()
+    agent = DataMindAgent()
     agent.messages = state["messages"]
     agent.trace = state["trace"]
     agent.total_tokens = state["total_tokens"]

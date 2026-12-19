@@ -913,16 +913,11 @@
       }
 
       // =====================================================================
-      // 下面三个函数是你要自己实现的部分（面试会问）
+      // 消息发送、流式解析与事件映射
       // =====================================================================
 
       /**
-       * 任务 1：发送消息
-       * 1. 阻止表单默认提交
-       * 2. 读取输入，空字符串直接 return
-       * 3. appendMessage('user', text)
-       * 4. 清空输入框
-       * 5. setStreaming(true)，然后 await streamChat(text)
+       * 发送用户消息并启动一次流式对话。
        */
       async function sendMessage(event) {
         event.preventDefault();
@@ -935,29 +930,7 @@
 
       }
 
-      /**
-       * 任务 2：调用流式接口并解析 SSE
-       * 提示：
-       *   const res = await fetch(STREAM_ENDPOINT, {
-       *     method: 'POST',
-       *     headers: { 'Content-Type': 'application/json' },
-       *     body: JSON.stringify({ message, session_id: sessionId }),
-       *   });
-       *   const reader = res.body.getReader();
-       *   const decoder = new TextDecoder();
-       *   let buffer = '';
-       *   while (true) {
-       *     const { value, done } = await reader.read();
-       *     if (done) break;
-       *     buffer += decoder.decode(value, { stream: true });
-       *     const parts = buffer.split('\n\n');
-       *     buffer = parts.pop();
-       *     for (const part of parts) {
-       *       // 解析 event: 和 data: 两行，然后 handleEvent(...)
-       *     }
-       *   }
-       * 注意：请求失败、JSON 解析失败、流异常都要有兜底。
-       */
+      /** 调用流式接口并增量解析 SSE 事件。 */
       async function streamChat(message) {
         try {
           const res = await fetch(STREAM_ENDPOINT, {
@@ -1011,22 +984,7 @@
         }
       }
 
-      /**
-       * 任务 3：把后端事件映射到页面
-       * 事件类型：
-       *   session    -> { session_id }
-       *   tool_start -> { name, payload }
-       *   tool_end   -> { name, payload }
-       *   answer     -> { content }
-       *   done       -> { tokens }
-       *   error      -> { message }
-       * 建议：
-       *   - session：saveSession，时间线加"会话已创建"
-       *   - tool_start/tool_end：addTraceItem，展示工具名和 payload
-       *   - answer：appendMessage('assistant', content)
-       *   - done：setStreaming(false)，展示 token 数
-       *   - error：addTraceItem(..., 'error')，setStreaming(false)
-       */
+      /** 将后端事件映射到聊天区与工具调用时间线。 */
       function handleEvent(eventName, data) {
         if (eventName === "session") {
           saveSession(data.session_id);

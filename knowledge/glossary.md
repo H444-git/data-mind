@@ -75,6 +75,26 @@ SUM((order_items.unit_price - products.cost) * order_items.quantity)
 
 只统计 `orders.status = 'paid'` 的订单。
 
+## 毛利率
+
+利润占销售额的比例，只统计已支付订单：
+
+```text
+(销售额 - 商品成本) / 销售额 × 100%
+```
+
+等价写法是 `SUM((unit_price - products.cost) * quantity) / SUM(unit_price * quantity) * 100%`。比较多个品类的毛利率时，按 `ROUND(..., 2)` 后的数值排序。
+
+## 复购用户 / 复购率
+
+在指定统计周期内，已支付订单数不少于 2 笔的用户为复购用户。复购率定义为：
+
+```text
+复购用户数 ÷ 该周期内至少有 1 笔已支付订单的用户数 × 100%
+```
+
+分子和分母都以用户去重，只统计 `orders.status = 'paid'` 的订单。
+
 ## 品类
 
 商品所属分类，来自 `categories` 表，通过 `products.category_id` 关联。

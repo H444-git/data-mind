@@ -54,7 +54,7 @@ def test_restore() -> None:
     path = Path(tempfile.mkdtemp()) / "sessions_restore.db"
     m.session_store = SessionStore(path)
     m.sessions.clear()
-    m.AgentRewrite = FakeAgent
+    m.DataMindAgent = FakeAgent
     client = TestClient(m.app)
 
     first = client.post("/api/chat", json={"message": "第一句"}).json()

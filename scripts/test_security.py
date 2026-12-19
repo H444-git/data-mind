@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 import src.config  # noqa: E402, F401 - 确保加载 .env 中的真实 Key 以参与泄露扫描
 from app import main as app_main  # noqa: E402
 from app.schemas import ERR_INTERNAL, MAX_MESSAGE_CHARS, MAX_REQUEST_BYTES  # noqa: E402
-from src.agent_rewrite import AgentRewrite  # noqa: E402
+from src.agent import DataMindAgent  # noqa: E402
 from src.db import execute_sql  # noqa: E402
 from src.security import (
     REDACTED,
@@ -189,7 +189,7 @@ def test_http_and_stream_exceptions_hide_traceback_and_secrets(monkeypatch):
     def boom(self, question: str, on_event=None) -> str:
         raise RuntimeError(f"DB boom at /secret/internal.py Bearer {fake_key}")
 
-    monkeypatch.setattr(AgentRewrite, "chat", boom)
+    monkeypatch.setattr(DataMindAgent, "chat", boom)
     client = TestClient(app_main.app, raise_server_exceptions=False)
 
     # 非流式 HTTP 500
@@ -247,7 +247,7 @@ def test_redact_helpers_mask_keys(monkeypatch):
 
 
 def test_system_prompt_has_no_secret_leaks():
-    agent = AgentRewrite()
+    agent = DataMindAgent()
     system_texts = [
         str(m.get("content", "")) for m in agent.messages if m.get("role") == "system"
     ]
@@ -259,7 +259,7 @@ def test_system_prompt_has_no_secret_leaks():
 def test_trace_and_session_endpoints_redact_and_hide_system_prompt():
     fake_key = "sk-" + "1234abcd" * 3
     sid = "sec_test_trace_sid"
-    agent = AgentRewrite()
+    agent = DataMindAgent()
     agent.trace.append(
         {
             "step": 1,

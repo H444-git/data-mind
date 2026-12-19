@@ -9,7 +9,7 @@ import argparse
 import json
 import sys
 
-from src.agent import Agent
+from src.agent import DataMindAgent
 from src.config import API_KEY, MODEL
 
 
@@ -54,7 +54,7 @@ def main() -> None:
         print("没有检测到 LLM_API_KEY。请复制 .env.example 为 .env 并填入 key。")
         sys.exit(1)
 
-    agent = Agent()
+    agent = DataMindAgent()
 
     if args.ask:
         print(f"你：{args.ask}")

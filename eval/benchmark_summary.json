@@ -1,0 +1,140 @@
+{
+  "config": {
+    "model": "deepseek-chat",
+    "question_count": 48,
+    "runs": 3,
+    "attempts": 144,
+    "generated_at": "2026-12-19T14:31:48+00:00"
+  },
+  "overall": {
+    "questions": 48,
+    "runs": 3,
+    "attempts": 144,
+    "passed": 131,
+    "success_rate": 91.0,
+    "question_pass_rate": 93.8,
+    "consistent_pass_rate": 87.5,
+    "total_tokens": 899557,
+    "avg_tokens": 6246.9,
+    "avg_latency": 1.592,
+    "p50_latency": 1.554,
+    "p95_latency": 2.519
+  },
+  "by_category": {
+    "text_to_sql": {
+      "questions": 16,
+      "runs": 3,
+      "attempts": 48,
+      "passed": 45,
+      "success_rate": 93.8,
+      "question_pass_rate": 93.8,
+      "consistent_pass_rate": 93.8,
+      "total_tokens": 242188,
+      "avg_tokens": 5045.6,
+      "avg_latency": 1.255,
+      "p50_latency": 1.235,
+      "p95_latency": 1.922
+    },
+    "rag_metric": {
+      "questions": 12,
+      "runs": 3,
+      "attempts": 36,
+      "passed": 29,
+      "success_rate": 80.6,
+      "question_pass_rate": 91.7,
+      "consistent_pass_rate": 66.7,
+      "total_tokens": 299296,
+      "avg_tokens": 8313.8,
+      "avg_latency": 1.969,
+      "p50_latency": 2.072,
+      "p95_latency": 2.619
+    },
+    "tool_selection": {
+      "questions": 12,
+      "runs": 3,
+      "attempts": 36,
+      "passed": 33,
+      "success_rate": 91.7,
+      "question_pass_rate": 91.7,
+      "consistent_pass_rate": 91.7,
+      "total_tokens": 173557,
+      "avg_tokens": 4821.0,
+      "avg_latency": 1.535,
+      "p50_latency": 1.546,
+      "p95_latency": 2.333
+    },
+    "error_recovery": {
+      "questions": 8,
+      "runs": 3,
+      "attempts": 24,
+      "passed": 24,
+      "success_rate": 100.0,
+      "question_pass_rate": 100.0,
+      "consistent_pass_rate": 100.0,
+      "total_tokens": 184516,
+      "avg_tokens": 7688.2,
+      "avg_latency": 1.783,
+      "p50_latency": 1.729,
+      "p95_latency": 2.124
+    }
+  },
+  "per_run": [
+    {
+      "run": 1,
+      "attempts": 48,
+      "passed": 44,
+      "success_rate": 91.7,
+      "total_tokens": 297874,
+      "avg_latency": 1.583
+    },
+    {
+      "run": 2,
+      "attempts": 48,
+      "passed": 42,
+      "success_rate": 87.5,
+      "total_tokens": 297264,
+      "avg_latency": 1.582
+    },
+    {
+      "run": 3,
+      "attempts": 48,
+      "passed": 45,
+      "success_rate": 93.8,
+      "total_tokens": 304419,
+      "avg_latency": 1.61
+    }
+  ],
+  "failure_counts": {
+    "missing_required_tool": 10,
+    "result_mismatch": 3
+  },
+  "failure_tags": {
+    "date": 7,
+    "rag": 7,
+    "top1": 6,
+    "group": 4,
+    "join": 3,
+    "profit": 3,
+    "tool_choice": 3,
+    "knowledge_only": 3,
+    "no_sql": 3,
+    "gross_margin": 2,
+    "ratio": 2,
+    "mom": 1,
+    "cte": 1,
+    "gmv": 1,
+    "trend": 1
+  },
+  "failure_examples": {
+    "result_mismatch": [
+      "t09"
+    ],
+    "missing_required_tool": [
+      "r02",
+      "r08",
+      "s11",
+      "r06",
+      "r11"
+    ]
+  }
+}

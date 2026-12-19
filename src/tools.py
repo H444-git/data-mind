@@ -110,7 +110,7 @@ TOOL_SCHEMAS = [
             "name": "search_knowledge",
             "description": (
                 "检索业务口径、表结构说明和 SQL 示例。"
-                "遇到不确定的业务术语（客单价、环比、退款率、GMV）"
+                "遇到不确定的业务术语（客单价、环比、退款率、GMV、毛利率、复购率）"
                 "或不确定表关系时，先调用它。"
             ),
             "parameters": {
@@ -143,6 +143,8 @@ def _generate_chart(args: dict) -> dict:
 
 def execute_tool(name: str, arguments: dict) -> dict:
     """按工具名分发执行。任何异常都转成 error 字典，避免打断 agent 循环。"""
+    if not isinstance(arguments, dict):
+        return {"error": "工具参数必须是 JSON 对象"}
     try:
         if name == "list_tables":
             return {"tables": db.list_tables()}
@@ -164,9 +166,22 @@ def execute_tool(name: str, arguments: dict) -> dict:
         return {"error": f"工具执行失败：{exc}"}
 
 
-def parse_arguments(raw: str) -> dict:
-    """模型返回的 arguments 是 JSON 字符串，解析失败时返回空字典。"""
+def parse_tool_arguments(raw: str) -> tuple[dict, str | None]:
+    """解析工具参数并返回结构化错误，供 Agent 回传给模型自行修正。"""
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return {}, None
+    if isinstance(raw, dict):
+        return raw, None
     try:
-        return json.loads(raw or "{}")
-    except json.JSONDecodeError:
-        return {}
+        parsed = json.loads(raw)
+    except (TypeError, json.JSONDecodeError) as exc:
+        detail = getattr(exc, "msg", str(exc))
+        return {}, f"工具参数不是合法 JSON：{detail}"
+    if not isinstance(parsed, dict):
+        return {}, "工具参数必须是 JSON 对象"
+    return parsed, None
+
+
+def parse_arguments(raw: str) -> dict:
+    """兼容入口：仅返回解析后的参数字典。"""
+    return parse_tool_arguments(raw)[0]
